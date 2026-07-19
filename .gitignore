@@ -1,7 +1,9 @@
 # Node / contract-agent-a
 node_modules/
 .env
+.env.local
 *.log
+dist/
 contract-agent-a/logs/
 contract-agent-a/.states/
 contract-agent-a/midnight-level-db/

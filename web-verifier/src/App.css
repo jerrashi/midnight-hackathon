@@ -1,0 +1,118 @@
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0b0b10;
+  color: #f2f2f5;
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 2rem;
+  border-bottom: 1px solid #23232b;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.gate-pill {
+  font-size: 0.8rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.pill-locked {
+  background: #3a2323;
+  color: #ff9d9d;
+}
+
+.pill-open {
+  background: #1f3a26;
+  color: #8ef0a5;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.blocked,
+.unlocked {
+  max-width: 420px;
+  text-align: center;
+}
+
+.blocked h1,
+.unlocked h1 {
+  font-size: 1.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.sub {
+  color: #9a9aa5;
+  margin-bottom: 1.5rem;
+}
+
+.qr-wrap {
+  background: white;
+  padding: 1rem;
+  border-radius: 12px;
+  display: inline-block;
+}
+
+.dev-banner {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px dashed #4a4a58;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #c8c8d2;
+}
+
+.dev-banner-inert {
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  color: #6f6f7a;
+}
+
+.dev-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.dev-buttons button {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #4a4a58;
+  background: #1a1a22;
+  color: #f2f2f5;
+  cursor: pointer;
+}
+
+.dev-buttons button:hover {
+  background: #26262f;
+}
+
+.denied {
+  color: #ff9d9d;
+  margin-top: 1rem;
+}
