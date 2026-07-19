@@ -7,7 +7,11 @@ import type { ChallengeDoc, CheckCommitmentResult, UnlockDecision } from "../typ
  * see TODO below.
  *
  * @param challenge      the Firestore doc once status === "completed"
- * @param sigValid       result of verifyEcdsaP256() against signed_payload
+ * @param sigValid       true only if ALL of: signed_payload matches this
+ *                       session's challenge_id+nonce (replay guard),
+ *                       sha256(pubkey_spki_b64) matches the claimed
+ *                       pubkey_hash (key-binding guard), and the ECDSA
+ *                       signature itself verifies. See App.tsx handleResponse.
  * @param commitmentResult  result of contract.checkCommitment()
  */
 export function decideUnlock(

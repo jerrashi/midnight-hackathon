@@ -1,31 +1,36 @@
 import type { CheckCommitmentResult } from "../types";
 
 const CONTRACT_ADDRESS = import.meta.env.VITE_MIDNIGHT_CONTRACT_ADDRESS;
-const RPC_URL = import.meta.env.VITE_MIDNIGHT_RPC_URL;
+// Agent A's contract only takes real calls (checkCommitment submits a tx via
+// callTx, it isn't a plain read) through its Node-side wallet/proving stack —
+// there's no browser-embeddable MidnightJS path for that. Agent A exposes a
+// small local HTTP bridge (contract-agent-a/scripts/bridge-server.ts) that
+// holds that stack and forwards calls to the real deployed contract.
+const BRIDGE_URL = import.meta.env.VITE_MIDNIGHT_BRIDGE_URL ?? "http://127.0.0.1:7469";
 
-const isContractConfigured = Boolean(CONTRACT_ADDRESS && RPC_URL);
+const isContractConfigured = Boolean(CONTRACT_ADDRESS);
 
 /**
  * Calls Agent A's checkCommitment(commitment_id, pubkey_hash) on the
- * deployed Midnight contract. Until Agent A hands off a contract address
- * (spec §7, hour 8) this falls back to a deterministic stub so Agent C
- * can build/demo the rest of the flow independently (spec §4 "First hour").
- *
- * Swap-in point: once MidnightJS + the real ABI are available, replace
- * the stub branch below with the actual contract call.
+ * deployed Midnight contract, via the local bridge server. Falls back to a
+ * deterministic stub when no contract address is configured, so Agent C
+ * can still build/demo the rest of the flow independently (spec §4 "First
+ * hour") without the bridge running.
  */
 export async function checkCommitment(
   commitment_id: string,
   pubkey_hash: string
 ): Promise<CheckCommitmentResult> {
   if (isContractConfigured) {
-    // TODO(Agent A handoff): call the deployed contract via MidnightJS.
-    // const client = getMidnightClient(RPC_URL);
-    // return client.contract(CONTRACT_ADDRESS).checkCommitment(commitment_id, pubkey_hash);
-    throw new Error(
-      "Midnight contract configured but MidnightJS call not yet wired up — " +
-        "pending Agent A's ABI handoff."
-    );
+    const res = await fetch(`${BRIDGE_URL}/check-commitment`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ commitment_id, pubkey_hash })
+    });
+    if (!res.ok) {
+      throw new Error(`Bridge check-commitment failed: ${res.status} ${await res.text()}`);
+    }
+    return (await res.json()) as CheckCommitmentResult;
   }
 
   return stubCheckCommitment(commitment_id, pubkey_hash);

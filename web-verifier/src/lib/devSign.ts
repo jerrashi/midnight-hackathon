@@ -11,7 +11,11 @@ function bytesToBase64(bytes: ArrayBuffer | Uint8Array): string {
   return btoa(bin);
 }
 
-export async function devSignPayload(payload: string) {
+// pubkey_hash has to be known *before* the payload can be built (it's one of
+// the three bound fields — see App.tsx's expectedPayload / Agent D's
+// buildSignedPayload), so key generation and hashing happen first, then the
+// pipe-delimited payload is assembled, then that's what actually gets signed.
+export async function devSignPayload(challengeId: string, nonce: string) {
   const keyPair = await crypto.subtle.generateKey(
     { name: "ECDSA", namedCurve: "P-256" },
     true,
@@ -21,8 +25,15 @@ export async function devSignPayload(payload: string) {
   const spki = await crypto.subtle.exportKey("spki", keyPair.publicKey);
   const pubkey_spki_b64 = bytesToBase64(spki);
 
+  // Hex (not base64) — must match Swift's SecureEnclaveKeyManager.publicKeyHash()
+  // and Agent A's "0x" + 64-hex Bytes<32> wire convention (see sha256Hex in
+  // verifySignature.ts, which this mirrors so the simulator exercises the
+  // real comparison path).
   const digest = await crypto.subtle.digest("SHA-256", spki);
-  const pubkey_hash = bytesToBase64(digest);
+  const pubkey_hash =
+    "0x" + Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+
+  const payload = `${challengeId}|${nonce}|${pubkey_hash}`;
 
   const sigRaw = await crypto.subtle.sign(
     { name: "ECDSA", hash: "SHA-256" },

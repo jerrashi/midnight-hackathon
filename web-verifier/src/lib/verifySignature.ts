@@ -69,11 +69,17 @@ export async function verifyEcdsaP256(
   );
 }
 
-/** SHA-256 of raw SPKI bytes, base64url — must match Agent B's pubkey_hash. */
-export async function sha256Base64(spkiB64: string): Promise<string> {
+/**
+ * SHA-256 of raw SPKI bytes, as "0x" + lowercase hex — must match Agent B's
+ * pubkey_hash (Swift's SecureEnclaveKeyManager.publicKeyHash() produces plain
+ * hex; the "0x" prefix here matches Agent A's HANDOFF.md wire convention for
+ * Bytes<32> values, so this same string is also what gets passed to
+ * checkCommitment()). NOT base64 — an earlier version of this function used
+ * base64, which silently never matches Swift's hex output even when the
+ * underlying key bytes are identical.
+ */
+export async function sha256Hex(spkiB64: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", base64ToBytes(spkiB64) as BufferSource);
   const bytes = new Uint8Array(digest);
-  let bin = "";
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin);
+  return "0x" + Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
