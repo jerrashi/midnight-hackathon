@@ -1,0 +1,83 @@
+pragma language_version 0.23;
+
+import CompactStandardLibrary;
+
+// One record per enrolled user. Never stores the birthdate itself —
+// only the boolean claim and the pubkey hash it's bound to.
+struct CommitmentRecord {
+  isOver18: Boolean;
+  pubkeyHash: Bytes<32>;
+}
+
+// Returned by checkCommitment(). `valid` is false whenever the caller's
+// pubkeyHash doesn't match what was bound at enroll() time, which is what
+// stops a stolen commitment_id from being replayed with a different key.
+struct CheckResult {
+  isOver18: Boolean;
+  valid: Boolean;
+}
+
+// commitment_id -> record. commitment_id is derived inside enroll(), not
+// chosen by the caller, so it can't be pre-guessed or squatted.
+export ledger commitments: Map<Bytes<32>, CommitmentRecord>;
+
+// Bumped on every enroll() so repeated enrollments (or replays of the same
+// pubkeyHash) still get distinct commitment ids instead of colliding.
+ledger enrollCount: Counter;
+
+/**
+ * Bind a claim to a public key and mint a commitment id for it.
+ *
+ * `isOver18` is the output of the (currently mocked) birthdate check done
+ * off-chain by the ID-capture flow — see spec §0. Passing a bool straight
+ * through is the agreed scope cut; swapping this for real in-circuit date
+ * math is a roadmap item, not a build target for the hackathon.
+ */
+export circuit enroll(isOver18: Boolean, pubkeyHash: Bytes<32>): Bytes<32> {
+  enrollCount.increment(1);
+
+  const commitmentId = disclose(
+    persistentHash<Vector<2, Bytes<32>>>([
+      pubkeyHash,
+      enrollCount as Field as Bytes<32>
+    ])
+  );
+
+  commitments.insert(
+    commitmentId,
+    CommitmentRecord {
+      isOver18: disclose(isOver18),
+      pubkeyHash: disclose(pubkeyHash)
+    }
+  );
+
+  return commitmentId;
+}
+
+/**
+ * Look up a commitment without ever exposing the underlying birthdate.
+ * Unknown commitment ids and pubkey-hash mismatches both come back as
+ * `valid: false` rather than an error, so callers (the web verifier) can
+ * treat every response uniformly.
+ */
+export circuit checkCommitment(commitmentId: Bytes<32>, pubkeyHash: Bytes<32>): CheckResult {
+  // commitmentId/pubkeyHash are circuit parameters, which Compact treats as
+  // private witness values by default — disclose() is required wherever
+  // they flow into a public ledger operation (member/lookup), same pattern
+  // as enroll() below. Both are already public (the caller supplies them
+  // openly to look up a commitment), so there's no privacy loss here — the
+  // only value ever kept private is the birthdate, which never enters this
+  // contract at all (see enroll()).
+  const publicCommitmentId = disclose(commitmentId);
+
+  if (!commitments.member(publicCommitmentId)) {
+    return CheckResult { isOver18: false, valid: false };
+  }
+
+  const record = commitments.lookup(publicCommitmentId);
+
+  return CheckResult {
+    isOver18: record.isOver18,
+    valid: record.pubkeyHash == pubkeyHash
+  };
+}

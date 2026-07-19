@@ -1,3 +1,14 @@
+# Node / contract-agent-a
+node_modules/
+.env
+*.log
+contract-agent-a/logs/
+contract-agent-a/.states/
+contract-agent-a/midnight-level-db/
+
+# Cloned standalone tool (its own git repo, run locally, not part of this codebase)
+midnight-local-dev/
+
 # Xcode
 #
 # gitignore contributors: remember to update Global/Xcode.gitignore, Objective-C.gitignore & Swift.gitignore

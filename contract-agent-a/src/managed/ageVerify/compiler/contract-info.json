@@ -1,0 +1,111 @@
+{
+  "compiler-version": "0.31.1",
+  "language-version": "0.23.0",
+  "runtime-version": "0.16.0",
+  "circuits": [
+    {
+      "name": "enroll",
+      "pure": false,
+      "proof": true,
+      "arguments": [
+        {
+          "name": "isOver18",
+          "type": {
+            "type-name": "Boolean"
+          }
+        },
+        {
+          "name": "pubkeyHash",
+          "type": {
+            "type-name": "Bytes",
+            "length": 32
+          }
+        }
+      ],
+      "result-type": {
+        "type-name": "Bytes",
+        "length": 32
+      }
+    },
+    {
+      "name": "checkCommitment",
+      "pure": false,
+      "proof": true,
+      "arguments": [
+        {
+          "name": "commitmentId",
+          "type": {
+            "type-name": "Bytes",
+            "length": 32
+          }
+        },
+        {
+          "name": "pubkeyHash",
+          "type": {
+            "type-name": "Bytes",
+            "length": 32
+          }
+        }
+      ],
+      "result-type": {
+        "type-name": "Struct",
+        "name": "CheckResult",
+        "elements": [
+          {
+            "name": "isOver18",
+            "type": {
+              "type-name": "Boolean"
+            }
+          },
+          {
+            "name": "valid",
+            "type": {
+              "type-name": "Boolean"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "witnesses": [
+  ],
+  "contracts": [
+  ],
+  "ledger": [
+    {
+      "name": "commitments",
+      "index": 0,
+      "exported": true,
+      "storage": "Map",
+      "key": {
+        "type-name": "Bytes",
+        "length": 32
+      },
+      "value": {
+        "type-name": "Struct",
+        "name": "CommitmentRecord",
+        "elements": [
+          {
+            "name": "isOver18",
+            "type": {
+              "type-name": "Boolean"
+            }
+          },
+          {
+            "name": "pubkeyHash",
+            "type": {
+              "type-name": "Bytes",
+              "length": 32
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "enrollCount",
+      "index": 1,
+      "exported": false,
+      "storage": "Counter"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "../../../../",
+  "sources": ["src/ageVerify.compact", "compiler/standard-library.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAAA;;;;;;;;;;MAmCA,AAAA,MAmBC;;;;;cAnBqB,UAAiB;cAAE,YAAqB;;;;;;;;;;;;;;;;;;;;;;;;;yCAAxC,UAAiB,+BAAE,YAAqB;;;;;;;;;wCAAxC,UAAiB;wCAAE,YAAqB;;;OAmB7D;MAQD,AAAA,eAoBC;;;;;cApB8B,cAAuB;cAAE,YAAqB;;;;;;;;;;;;;;;;;;;;;;;;;yCAA9C,cAAuB,+BAAE,YAAqB;;;;;;;;;iDAA9C,cAAuB;iDAAE,YAAqB;;;OAoB5E;;;;;;;;;;GACA;EAnFD;;;;;;;;;;;;;;;;;;;;;;;;;;;;IAqBA;;;;;;;;;;yEAA4D;IAI5D;;;;;;;;;yEAA4B;;;;;;;GA0D3B;ECnFD,AAAA,kBAAA;oEAAA;;;EDmCA,AAAA,SAmBC,4BAnBqB,UAAiB,EAAE,YAAqB;UAC5D,KAAW;IAAX;;;;;;;;;;6FAAA,KAAW;;;;wEAAA;UAEL,cAKL,2BAHG,YAAU;;gHACV;;;;;;;;;;;qLAAW;;UAIf,KAAW,eAGY,UAAQ,cACN,YAAU;IAJnC;;;;;;;;;;2HACE,cAAY;;;2HADd,KAAW;;;wEAAA;WAQJ,cAAY;GACpB;EAQD,AAAA,kBAoBC,4BApB8B,cAAuB,EAAE,YAAqB;UAQrE,oBAA2C,GAAb,cAAY;iCAE3C;;;;;;;;;;;wJAAmB,oBAAkB;;;;sGAA1B;;;;YAIV,QAA+C,2BAAtC;;;;;;;;;;;;;;0IAAmB,oBAAkB;;;oHAA1B;yBAGd,QAAM;oCACT,QAAM,aAAe,YAAU;;GAEzC;;;;;;;;;;;;;;;;;;;;IA7DD;;;;;uCAAA;;;;;;;;;;;;;;;;4GAA4D;;;;;;uCAA5D;;;;;;;;;;;;4GAA4D;;;;;;;;;;;;;;uCAA5D;;;;;;;;;;;;;;;4GAA4D;;;;;;;;;;;;;;uCAA5D;;;;;;;;;;;;;;;;;4GAA4D;;;;;;;;;KAAA;;;;;;;;;;"
+}
