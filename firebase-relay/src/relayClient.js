@@ -35,6 +35,7 @@ export async function createChallenge(relayWriteUrl) {
     pubkey_hash: null,
     signature: null,
     signed_payload: null,
+    pubkey_spki_b64: null,
   });
 
   return {
@@ -49,7 +50,7 @@ export async function createChallenge(relayWriteUrl) {
  * responsibility 2. Flips status to "completed".
  *
  * @param {string} challengeId
- * @param {{ commitment_id: string, pubkey_hash: string, signature: string, signed_payload: string }} response
+ * @param {{ commitment_id: string, pubkey_hash: string, signature: string, signed_payload: string, pubkey_spki_b64: string }} response
  */
 export async function respondToChallenge(challengeId, response) {
   const ref = doc(db, CHALLENGES_COLLECTION, challengeId);
@@ -58,6 +59,10 @@ export async function respondToChallenge(challengeId, response) {
     pubkey_hash: response.pubkey_hash,
     signature: response.signature,
     signed_payload: response.signed_payload,
+    // ?? null, not left as undefined: Firestore's updateDoc() throws on any
+    // field value that's `undefined` (callers that predate this field, like
+    // the round-trip test's fake response, would otherwise break the write).
+    pubkey_spki_b64: response.pubkey_spki_b64 ?? null,
     status: 'completed',
   });
 }
@@ -79,17 +84,17 @@ export function listenForChallenge(challengeId, onUpdate) {
 }
 
 /**
- * ★ Design decision left for you (Jerry) — see chat for why this one
- * matters more than it looks: this is the exact string both the phone
- * (signer) and the browser (verifier) independently reconstruct. If the two
- * implementations don't produce byte-identical output, every signature
- * verification fails. Keep it deterministic: fixed field order, fixed
- * encoding, no whitespace-sensitive JSON.stringify() of an object with
- * unordered keys.
+ * The exact string both the phone (signer) and the browser (verifier)
+ * independently reconstruct — must be byte-identical on both sides or every
+ * signature verification fails.
  *
- * Must bind at least: which challenge this is for + the anti-replay nonce.
- * Recommended: also bind pubkey_hash, so a captured signature can't be
- * replayed under a different key.
+ * Binds challenge_id + nonce (anti-replay) and pubkey_hash (so a captured
+ * signature can't be replayed under a different key). Pipe-delimited to
+ * match Agent B's Swift `SignedPayload.canonicalString` (Models/Challenge.swift)
+ * — that was already implemented against this exact 3-field format when this
+ * function was still a stub, so it's the format kept here rather than
+ * inventing a second one. Agent C's TS verifier must reconstruct this same
+ * string (see web-verifier/src/App.tsx).
  *
  * @param {string} challengeId
  * @param {string} nonce
@@ -97,7 +102,5 @@ export function listenForChallenge(challengeId, onUpdate) {
  * @returns {string}
  */
 export function buildSignedPayload(challengeId, nonce, pubkeyHash) {
-  // TODO(jerry): construct the deterministic string that gets ECDSA-signed
-  // on the phone and re-derived here on the verifier side.
-  throw new Error('buildSignedPayload not implemented yet');
+  return `${challengeId}|${nonce}|${pubkeyHash}`;
 }

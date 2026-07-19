@@ -44,7 +44,7 @@ async function main() {
       commitment_id: 'commit-fake-123',
       pubkey_hash: 'pubkeyhash-fake-abc',
       signature: 'signature-fake-bytes',
-      signed_payload: `${challengeId}:${nonce}:pubkeyhash-fake-abc`,
+      signed_payload: `${challengeId}|${nonce}|pubkeyhash-fake-abc`,
     });
   }, 500);
 

@@ -16,6 +16,9 @@
  * @property {string | null} pubkey_hash    // filled in by phone on response
  * @property {string | null} signature      // filled in by phone on response
  * @property {string | null} signed_payload // exact bytes that were signed, for the verifier to re-check
+ * @property {string | null} pubkey_spki_b64 // base64 DER SubjectPublicKeyInfo (P-256) — pubkey_hash
+ *   alone can't be used to verify a signature (it's a one-way digest), so the phone also sends the
+ *   raw public key; the verifier hashes it locally to confirm it matches pubkey_hash before trusting it.
  *
  * @typedef {Object} QRPayload
  * @property {string} challenge_id
