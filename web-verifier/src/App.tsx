@@ -5,7 +5,6 @@ import {
   subscribeToChallenge,
   relayWriteUrl,
   newNonce,
-  isFirebaseConfigured,
   devModeRespond,
 } from "./lib/relay";
 import { checkCommitment } from "./lib/contract";
@@ -85,10 +84,7 @@ function App() {
         // this session's challenge_id + nonce + pubkey_hash, not just *some*
         // validly-signed payload — otherwise a signature captured from a
         // different (or earlier) challenge, or under a different key, could
-        // be replayed here. Pipe-delimited 3-field format is Agent D's
-        // buildSignedPayload() (firebase-relay/src/relayClient.js), which
-        // mirrors Agent B's Swift SignedPayload.canonicalString — all three
-        // sides must stay byte-identical.
+        // be replayed here.
         const expectedPayload =
           qrRef.current && challenge.pubkey_hash
             ? `${qrRef.current.challenge_id}|${qrRef.current.nonce}|${challenge.pubkey_hash}`
@@ -98,9 +94,7 @@ function App() {
         // Key-binding check: verifyEcdsaP256 only proves the signature was
         // made by *some* key — without confirming that key hashes to the
         // pubkey_hash being claimed, an attacker could sign with their own
-        // key and claim someone else's (non-secret) pubkey_hash/commitment_id,
-        // and checkCommitment would still report valid (it only compares
-        // hashes, it can't tell whose key actually signed this response).
+        // key and claim someone else's commitment_id.
         const pubkeyHashMatches = challenge.pubkey_spki_b64
           ? (await sha256Hex(challenge.pubkey_spki_b64)) === challenge.pubkey_hash
           : false;
@@ -135,17 +129,19 @@ function App() {
     };
   }, []);
 
+  const isUnlocked = state.phase === "unlocked";
+
   return (
     <div className="page">
       <header className="site-header">
-        <span className="brand">Midnight Nightclub Demo</span>
-        <span className={`gate-pill ${state.phase === "unlocked" ? "pill-open" : "pill-locked"}`}>
-          {state.phase === "unlocked" ? "18+ verified" : "age-gated"}
+        <span className="brand">🌑 Midnight Demo</span>
+        <span className={`gate-pill ${isUnlocked ? "pill-open" : "pill-locked"}`}>
+          {isUnlocked ? "✓ 18+ verified" : "🔒 age-gated"}
         </span>
       </header>
 
       <main className="content">
-        {state.phase === "unlocked" ? <UnlockedContent /> : <BlockedContent state={state} />}
+        {isUnlocked ? <UnlockedContent /> : <BlockedContent state={state} />}
       </main>
     </div>
   );
@@ -154,8 +150,37 @@ function App() {
 function UnlockedContent() {
   return (
     <section className="unlocked">
-      <h1>Welcome in.</h1>
-      <p>Your age was verified with a zero-knowledge proof — no ID, no birthdate, no database.</p>
+      <div className="unlocked-badge">✓ Age verified with ZK proof</div>
+      <h1>You're in.</h1>
+      <p className="unlocked-sub">
+        Your ID stayed on your phone — only a zero-knowledge proof was shared.
+      </p>
+
+      <div className="unlocked-content">
+        <h2>Age-restricted content</h2>
+        <div className="content-items">
+          <div className="content-item">
+            <span className="content-item-emoji">🍺</span>
+            Alcohol &amp; bar reservations
+          </div>
+          <div className="content-item">
+            <span className="content-item-emoji">🎰</span>
+            Online gambling &amp; betting
+          </div>
+          <div className="content-item">
+            <span className="content-item-emoji">🔞</span>
+            Adult content platforms
+          </div>
+          <div className="content-item">
+            <span className="content-item-emoji">📱</span>
+            Age-restricted social media
+          </div>
+        </div>
+      </div>
+
+      <button className="refresh-btn" onClick={() => window.location.reload()}>
+        Start a new session
+      </button>
     </section>
   );
 }
@@ -163,42 +188,86 @@ function UnlockedContent() {
 function BlockedContent({ state }: { state: PageState }) {
   return (
     <section className="blocked">
-      <h1>This content is 18+</h1>
-      <p className="sub">Scan with the Midnight Age Verify app to continue.</p>
+      <span className="lock-icon">🔞</span>
+      <h1>18+ Only</h1>
+      <p className="sub">
+        Scan the QR code with the Age Verify app.<br />
+        Your ID never leaves your phone.
+      </p>
 
-      {state.phase === "loading" && <p>Setting up a verification challenge…</p>}
+      {state.phase === "loading" && (
+        <>
+          <div className="spinner" />
+          <p className="status-msg">Setting up challenge…</p>
+        </>
+      )}
 
       {state.phase === "blocked" && (
         <>
           <div className="qr-wrap">
-            <QRCodeSVG value={JSON.stringify(state.qr)} size={220} />
+            <QRCodeSVG value={JSON.stringify(state.qr)} size={200} />
           </div>
-          {!isFirebaseConfigured && (
-            <p className="dev-banner-inert">
-              Dev mode: no Firebase project configured, using an in-memory relay.
-              {!DEV_SIMULATOR_ENABLED && " Run `npm run dev` locally to use the simulate-phone buttons."}
-            </p>
-          )}
+          <p className="privacy-note">
+            🔐 ZK proof via Midnight · no ID stored · no database of users
+          </p>
+
           {DEV_SIMULATOR_ENABLED && (
-            <div className="dev-banner">
-              <p>Simulate a phone response (dev/demo only):</p>
-              <div className="dev-buttons">
-                <button onClick={() => simulatePhone(state.qr, "ok")}>Simulate: adult, valid</button>
-                <button onClick={() => simulatePhone(state.qr, "under18")}>Simulate: underage</button>
-                <button onClick={() => simulatePhone(state.qr, "badkey")}>Simulate: stolen commitment</button>
+            <div className="demo-panel">
+              <p className="demo-panel-label">Demo — simulate phone response</p>
+              <div className="demo-buttons">
+                <button
+                  id="sim-adult"
+                  className="demo-btn demo-btn-primary"
+                  onClick={() => simulatePhone(state.qr, "ok")}
+                >
+                  ✓ Adult (18+) — unlock
+                </button>
+                <button
+                  id="sim-underage"
+                  className="demo-btn demo-btn-secondary"
+                  onClick={() => simulatePhone(state.qr, "under18")}
+                >
+                  ✗ Underage — stay blocked
+                </button>
               </div>
             </div>
           )}
         </>
       )}
 
-      {state.phase === "verifying" && <p>Verifying signature and proof…</p>}
+      {state.phase === "verifying" && (
+        <>
+          <div className="spinner" />
+          <p className="status-msg">Verifying ZK proof…</p>
+        </>
+      )}
 
-      {state.phase === "denied" && <p className="denied">Blocked: {state.decision.reason}</p>}
+      {state.phase === "denied" && (
+        <>
+          <p className="denied-msg">✗ Access denied — {state.decision.reason}</p>
+          <button className="refresh-btn" onClick={() => window.location.reload()}>
+            Try again
+          </button>
+        </>
+      )}
 
-      {state.phase === "expired" && <p className="denied">Challenge expired. Refresh to try again.</p>}
+      {state.phase === "expired" && (
+        <>
+          <p className="denied-msg">Challenge expired.</p>
+          <button className="refresh-btn" onClick={() => window.location.reload()}>
+            Refresh
+          </button>
+        </>
+      )}
 
-      {state.phase === "error" && <p className="denied">Error: {state.message}</p>}
+      {state.phase === "error" && (
+        <>
+          <p className="denied-msg">Error: {state.message}</p>
+          <button className="refresh-btn" onClick={() => window.location.reload()}>
+            Refresh
+          </button>
+        </>
+      )}
     </section>
   );
 }
