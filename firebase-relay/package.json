@@ -1,0 +1,12 @@
+{
+  "name": "firebase-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "emulators": "firebase emulators:start --only firestore",
+    "test:roundtrip": "node scripts/roundtrip-test.mjs"
+  },
+  "dependencies": {
+    "firebase": "^11.0.0"
+  }
+}
