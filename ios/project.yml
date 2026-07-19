@@ -1,0 +1,26 @@
+name: AgeVerify
+options:
+  bundleIdPrefix: com.midnighthackathon
+  deploymentTarget:
+    iOS: "16.0"
+configs:
+  Debug: debug
+  Release: release
+targets:
+  AgeVerify:
+    type: application
+    platform: iOS
+    sources:
+      - path: AgeVerify
+    info:
+      path: AgeVerify/Resources/Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSCameraUsageDescription: "Scan your ID to enroll and scan QR codes to unlock age-gated sites."
+        NSFaceIDUsageDescription: "Face ID unlocks your Secure Enclave key to prove your age without sharing your birthdate."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.midnighthackathon.AgeVerify
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
