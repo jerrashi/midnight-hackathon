@@ -20,6 +20,9 @@ struct ChallengeResponse: Codable {
     let challengeId: String
     let signature: String
     let signedPayload: String
+    /// Raw DER SPKI public key, base64 — the verifier can't recover a public key from
+    /// `pubkeyHash` alone (it's a one-way digest), so it travels alongside the signature.
+    let pubkeySpkiBase64: String
     let status: String = "completed"
 
     enum CodingKeys: String, CodingKey {
@@ -28,6 +31,7 @@ struct ChallengeResponse: Codable {
         case challengeId = "challenge_id"
         case signature
         case signedPayload = "signed_payload"
+        case pubkeySpkiBase64 = "pubkey_spki_b64"
         case status
     }
 }

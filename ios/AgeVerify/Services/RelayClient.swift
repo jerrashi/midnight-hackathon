@@ -1,4 +1,5 @@
 import Foundation
+import FirebaseFirestore
 
 /// Matches Agent D's Firestore write path from spec §5: fills in `commitment_id` /
 /// `pubkey_hash` / `signature` / `signed_payload` on `challenges/{challenge_id}` and flips
@@ -23,6 +24,20 @@ final class StubRelayClient: RelayClient {
 
 final class FirebaseRelayClient: RelayClient {
     func postResponse(_ response: ChallengeResponse) async throws {
-        fatalError("FirebaseRelayClient not wired up yet — waiting on Agent D's Firestore schema/rules.")
+        // Matches Agent D's challenges/{challenge_id} schema exactly (spec §5) — only the
+        // fields the phone fills in on response; created_at/expires_at were set by Agent C
+        // when the challenge doc was created.
+        let data: [String: Any] = [
+            "commitment_id": response.commitmentId,
+            "pubkey_hash": response.pubkeyHash,
+            "signature": response.signature,
+            "signed_payload": response.signedPayload,
+            "pubkey_spki_b64": response.pubkeySpkiBase64,
+            "status": response.status
+        ]
+        try await Firestore.firestore()
+            .collection("challenges")
+            .document(response.challengeId)
+            .setData(data, merge: true)
     }
 }

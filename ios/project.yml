@@ -6,6 +6,10 @@ options:
 configs:
   Debug: debug
   Release: release
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 11.0.0
 targets:
   AgeVerify:
     type: application
@@ -24,3 +28,6 @@ targets:
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    dependencies:
+      - package: Firebase
+        product: FirebaseFirestore

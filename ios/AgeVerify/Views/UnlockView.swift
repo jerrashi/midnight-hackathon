@@ -34,11 +34,13 @@ final class UnlockViewModel: ObservableObject {
         Task {
             do {
                 let pubkeyHash = try keyManager.publicKeyHash()
-                let signedData = SignedPayload.canonicalData(
+                let pubkeySpkiBase64 = try keyManager.publicKeySPKIBase64()
+                let signedString = SignedPayload.canonicalString(
                     challengeId: payload.challengeId,
                     nonce: payload.nonce,
                     pubkeyHash: pubkeyHash
                 )
+                let signedData = Data(signedString.utf8)
                 // Face ID/Touch ID prompt fires here, gating the Secure Enclave key.
                 let signature = try keyManager.sign(signedData)
 
@@ -48,7 +50,11 @@ final class UnlockViewModel: ObservableObject {
                     pubkeyHash: pubkeyHash,
                     challengeId: payload.challengeId,
                     signature: signature.base64EncodedString(),
-                    signedPayload: signedData.base64EncodedString()
+                    // Plain canonical string, NOT base64 of it — Agent C's verifier and
+                    // Agent D's schema both expect "challengeId|nonce|pubkeyHash" as-is,
+                    // to re-derive and re-check the exact bytes that were signed.
+                    signedPayload: signedString,
+                    pubkeySpkiBase64: pubkeySpkiBase64
                 )
                 try await relayClient.postResponse(response)
                 state = .success
